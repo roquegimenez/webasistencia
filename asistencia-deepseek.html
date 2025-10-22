@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Asistencia Escolar</title>
+    <style>
+        :root {
+            --primary-color: #6a1b9a;
+            --primary-light: #9c4dcc;
+            --primary-dark: #38006b;
+            --secondary-color: #f3e5f5;
+            --text-color: #333;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 20px 0;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+
+        h1, h2, h3 {
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-container input {
+            flex: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--secondary-color);
+            color: var(--primary-dark);
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .status-present {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .status-absent {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .present-stat {
+            color: var(--success-color);
+        }
+
+        .absent-stat {
+            color: var(--danger-color);
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .alert {
+            padding: 10px 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background-color: #e8f5e9;
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .alert-danger {
+            background-color: #ffebee;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .search-container {
+                flex-direction: column;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                font-size: 0.9rem;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Asistencia Escolar</h1>
+            <p>Registro y control de asistencia de alumnos</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="attendance">Tomar Asistencia</div>
+            <div class="tab" data-tab="students">Gestionar Alumnos</div>
+            <div class="tab" data-tab="reports">Reportes</div>
+        </div>
+
+        <!-- Tab: Tomar Asistencia -->
+        <div class="tab-content active" id="attendance-tab">
+            <div class="card">
+                <h2>Tomar Asistencia</h2>
+                <div class="form-group">
+                    <label for="course-select">Seleccionar Curso:</label>
+                    <select id="course-select">
+                        <option value="">Seleccione un curso</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="attendance-date">Fecha:</label>
+                    <input type="date" id="attendance-date">
+                </div>
+                
+                <div class="search-container">
+                    <input type="text" id="search-student" placeholder="Buscar por DNI, apellido o nombre...">
+                    <button class="btn btn-primary" id="search-btn">Buscar</button>
+                </div>
+                
+                <div id="attendance-list">
+                    <!-- Lista de alumnos para tomar asistencia -->
+                </div>
+                
+                <button class="btn btn-primary" id="save-attendance">Guardar Asistencia</button>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Presentes Hoy</h3>
+                    <div class="stat-value present-stat" id="present-count">0</div>
+                    <p>Alumnos presentes</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Ausentes Hoy</h3>
+                    <div class="stat-value absent-stat" id="absent-count">0</div>
+                    <p>Alumnos ausentes</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Alumnos</h3>
+                    <div class="stat-value" id="total-count">0</div>
+                    <p>En el curso seleccionado</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Gestionar Alumnos -->
+        <div class="tab-content" id="students-tab">
+            <div class="card">
+                <h2>Gestionar Alumnos</h2>
+                <div class="form-group">
+                    <label for="import-file">Importar lista de alumnos (CSV):</label>
+                    <input type="file" id="import-file" accept=".csv">
+                    <small>Formato esperado: DNI,Apellido,Nombre,Curso</small>
+                </div>
+                <button class="btn btn-primary" id="import-btn">Importar Alumnos</button>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <h3>Agregar Alumno Manualmente</h3>
+                    <div class="form-group">
+                        <label for="new-dni">DNI:</label>
+                        <input type="text" id="new-dni" placeholder="Número de DNI">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-lastname">Apellido:</label>
+                        <input type="text" id="new-lastname" placeholder="Apellido del alumno">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-firstname">Nombre:</label>
+                        <input type="text" id="new-firstname" placeholder="Nombre del alumno">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-course">Curso:</label>
+                        <input type="text" id="new-course" placeholder="Curso del alumno">
+                    </div>
+                    <button class="btn btn-primary" id="add-student">Agregar Alumno</button>
+                </div>
+                
+                <div id="students-list">
+                    <!-- Lista de alumnos registrados -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Reportes -->
+        <div class="tab-content" id="reports-tab">
+            <div class="card">
+                <h2>Reportes de Asistencia</h2>
+                <div class="form-group">
+                    <label for="report-course">Filtrar por Curso:</label>
+                    <select id="report-course">
+                        <option value="">Todos los cursos</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="report-date">Filtrar por Fecha:</label>
+                    <input type="date" id="report-date">
+                </div>
+                <button class="btn btn-primary" id="generate-report">Generar Reporte</button>
+                
+                <div id="report-results">
+                    <!-- Resultados del reporte -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos simulada
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+        let currentCourse = '';
+        let currentDate = new Date().toISOString().split('T')[0];
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar fecha actual
+            document.getElementById('attendance-date').value = currentDate;
+            
+            // Cargar cursos
+            loadCourses();
+            loadReportCourses();
+            
+            // Mostrar lista de alumnos
+            displayStudentsList();
+            
+            // Event listeners
+            document.getElementById('course-select').addEventListener('change', function() {
+                currentCourse = this.value;
+                if (currentCourse) {
+                    loadAttendanceList(currentCourse);
+                }
+            });
+            
+            document.getElementById('search-btn').addEventListener('click', searchStudent);
+            document.getElementById('search-student').addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    searchStudent();
+                }
+            });
+            
+            document.getElementById('save-attendance').addEventListener('click', saveAttendance);
+            document.getElementById('import-btn').addEventListener('click', importStudents);
+            document.getElementById('add-student').addEventListener('click', addStudent);
+            document.getElementById('generate-report').addEventListener('click', generateReport);
+            
+            // Tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remover clase active de todas las pestañas y contenidos
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Agregar clase active a la pestaña y contenido seleccionados
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab') + '-tab';
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        });
+
+        // Cargar cursos desde la lista de alumnos
+        function loadCourses() {
+            const courseSelect = document.getElementById('course-select');
+            const courses = [...new Set(students.map(student => student.course))];
+            
+            courseSelect.innerHTML = '<option value="">Seleccione un curso</option>';
+            courses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course;
+                option.textContent = course;
+                courseSelect.appendChild(option);
+            });
+        }
+
+        function loadReportCourses() {
+            const reportCourse = document.getElementById('report-course');
+            const courses = [...new Set(students.map(student => student.course))];
+            
+            reportCourse.innerHTML = '<option value="">Todos los cursos</option>';
+            courses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course;
+                option.textContent = course;
+                reportCourse.appendChild(option);
+            });
+        }
+
+        // Cargar lista de alumnos para tomar asistencia
+        function loadAttendanceList(course) {
+            const attendanceList = document.getElementById('attendance-list');
+            const courseStudents = students.filter(student => student.course === course);
+            
+            if (courseStudents.length === 0) {
+                attendanceList.innerHTML = '<p>No hay alumnos registrados en este curso.</p>';
+                updateStats(0, 0);
+                return;
+            }
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DNI</th>
+                            <th>Apellido</th>
+                            <th>Nombre</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            courseStudents.forEach(student => {
+                // Verificar si ya hay registro de asistencia para este día
+                const todayAttendance = attendance.find(a => 
+                    a.studentId === student.id && a.date === currentDate
+                );
+                
+                const status = todayAttendance ? todayAttendance.status : '';
+                
+                html += `
+                    <tr>
+                        <td>${student.dni}</td>
+                        <td>${student.lastName}</td>
+                        <td>${student.firstName}</td>
+                        <td class="${status === 'present' ? 'status-present' : status === 'absent' ? 'status-absent' : ''}">
+                            ${status === 'present' ? 'Presente' : status === 'absent' ? 'Ausente' : 'Sin registrar'}
+                        </td>
+                        <td>
+                            <button class="btn btn-success mark-present" data-id="${student.id}">Presente</button>
+                            <button class="btn btn-danger mark-absent" data-id="${student.id}">Ausente</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            attendanceList.innerHTML = html;
+            
+            // Agregar event listeners a los botones
+            document.querySelectorAll('.mark-present').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    markAttendance(this.getAttribute('data-id'), 'present');
+                });
+            });
+            
+            document.querySelectorAll('.mark-absent').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    markAttendance(this.getAttribute('data-id'), 'absent');
+                });
+            });
+            
+            // Actualizar estadísticas
+            updateStats(courseStudents.length);
+        }
+
+        // Marcar asistencia
+        function markAttendance(studentId, status) {
+            // Verificar si ya existe un registro para este día
+            const existingIndex = attendance.findIndex(a => 
+                a.studentId === studentId && a.date === currentDate
+            );
+            
+            if (existingIndex !== -1) {
+                // Actualizar registro existente
+                attendance[existingIndex].status = status;
+            } else {
+                // Crear nuevo registro
+                attendance.push({
+                    id: Date.now().toString(),
+                    studentId: studentId,
+                    date: currentDate,
+                    status: status
+                });
+            }
+            
+            // Guardar en localStorage
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+            
+            // Recargar lista de asistencia
+            loadAttendanceList(currentCourse);
+            
+            // Mostrar mensaje de éxito
+            showAlert('Asistencia registrada correctamente', 'success');
+        }
+
+        // Guardar asistencia
+        function saveAttendance() {
+            if (!currentCourse) {
+                showAlert('Por favor, seleccione un curso', 'danger');
+                return;
+            }
+            
+            showAlert('Asistencia guardada correctamente', 'success');
+        }
+
+        // Buscar alumno
+        function searchStudent() {
+            const searchTerm = document.getElementById('search-student').value.toLowerCase();
+            
+            if (!searchTerm) {
+                loadAttendanceList(currentCourse);
+                return;
+            }
+            
+            const courseStudents = students.filter(student => 
+                student.course === currentCourse && 
+                (student.dni.includes(searchTerm) || 
+                 student.lastName.toLowerCase().includes(searchTerm) ||
+                 student.firstName.toLowerCase().includes(searchTerm))
+            );
+            
+            const attendanceList = document.getElementById('attendance-list');
+            
+            if (courseStudents.length === 0) {
+                attendanceList.innerHTML = '<p>No se encontraron alumnos que coincidan con la búsqueda.</p>';
+                updateStats(0, 0);
+                return;
+            }
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DNI</th>
+                            <th>Apellido</th>
+                            <th>Nombre</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            courseStudents.forEach(student => {
+                // Verificar si ya hay registro de asistencia para este día
+                const todayAttendance = attendance.find(a => 
+                    a.studentId === student.id && a.date === currentDate
+                );
+                
+                const status = todayAttendance ? todayAttendance.status : '';
+                
+                html += `
+                    <tr>
+                        <td>${student.dni}</td>
+                        <td>${student.lastName}</td>
+                        <td>${student.firstName}</td>
+                        <td class="${status === 'present' ? 'status-present' : status === 'absent' ? 'status-absent' : ''}">
+                            ${status === 'present' ? 'Presente' : status === 'absent' ? 'Ausente' : 'Sin registrar'}
+                        </td>
+                        <td>
+                            <button class="btn btn-success mark-present" data-id="${student.id}">Presente</button>
+                            <button class="btn btn-danger mark-absent" data-id="${student.id}">Ausente</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            attendanceList.innerHTML = html;
+            
+            // Agregar event listeners a los botones
+            document.querySelectorAll('.mark-present').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    markAttendance(this.getAttribute('data-id'), 'present');
+                });
+            });
+            
+            document.querySelectorAll('.mark-absent').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    markAttendance(this.getAttribute('data-id'), 'absent');
+                });
+            });
+            
+            // Actualizar estadísticas
+            updateStats(courseStudents.length);
+        }
+
+        // Actualizar estadísticas
+        function updateStats(total, presentCount = null, absentCount = null) {
+            if (presentCount === null || absentCount === null) {
+                // Calcular presentes y ausentes
+                const courseStudents = students.filter(student => student.course === currentCourse);
+                presentCount = 0;
+                absentCount = 0;
+                
+                courseStudents.forEach(student => {
+                    const todayAttendance = attendance.find(a => 
+                        a.studentId === student.id && a.date === currentDate
+                    );
+                    
+                    if (todayAttendance) {
+                        if (todayAttendance.status === 'present') {
+                            presentCount++;
+                        } else if (todayAttendance.status === 'absent') {
+                            absentCount++;
+                        }
+                    }
+                });
+            }
+            
+            document.getElementById('present-count').textContent = presentCount;
+            document.getElementById('absent-count').textContent = absentCount;
+            document.getElementById('total-count').textContent = total;
+        }
+
+        // Mostrar lista de alumnos
+        function displayStudentsList() {
+            const studentsList = document.getElementById('students-list');
+            
+            if (students.length === 0) {
+                studentsList.innerHTML = '<p>No hay alumnos registrados. Importe una lista o agregue alumnos manualmente.</p>';
+                return;
+            }
+            
+            let html = `
+                <h3>Alumnos Registrados</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DNI</th>
+                            <th>Apellido</th>
+                            <th>Nombre</th>
+                            <th>Curso</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            students.forEach(student => {
+                html += `
+                    <tr>
+                        <td>${student.dni}</td>
+                        <td>${student.lastName}</td>
+                        <td>${student.firstName}</td>
+                        <td>${student.course}</td>
+                        <td>
+                            <button class="btn btn-danger delete-student" data-id="${student.id}">Eliminar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            studentsList.innerHTML = html;
+            
+            // Agregar event listeners a los botones de eliminar
+            document.querySelectorAll('.delete-student').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (confirm('¿Está seguro de que desea eliminar este alumno?')) {
+                        deleteStudent(this.getAttribute('data-id'));
+                    }
+                });
+            });
+        }
+
+        // Importar alumnos desde CSV
+        function importStudents() {
+            const fileInput = document.getElementById('import-file');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showAlert('Por favor, seleccione un archivo CSV', 'danger');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                const lines = content.split('\n');
+                let importedCount = 0;
+                let duplicateCount = 0;
+                
+                for (let i = 1; i < lines.length; i++) { // Empezar desde 1 para omitir encabezado
+                    const line = lines[i].trim();
+                    if (!line) continue;
+                    
+                    const parts = line.split(',');
+                    if (parts.length < 4) continue;
+                    
+                    const dni = parts[0].trim();
+                    const lastName = parts[1].trim();
+                    const firstName = parts[2].trim();
+                    const course = parts[3].trim();
+                    
+                    // Verificar si el DNI ya existe
+                    if (students.some(student => student.dni === dni)) {
+                        duplicateCount++;
+                        continue;
+                    }
+                    
+                    // Agregar alumno
+                    students.push({
+                        id: Date.now().toString() + i,
+                        dni: dni,
+                        lastName: lastName,
+                        firstName: firstName,
+                        course: course
+                    });
+                    
+                    importedCount++;
+                }
+                
+                // Guardar en localStorage
+                localStorage.setItem('students', JSON.stringify(students));
+                
+                // Actualizar interfaz
+                loadCourses();
+                loadReportCourses();
+                displayStudentsList();
+                
+                // Mostrar resultado
+                showAlert(`Importación completada: ${importedCount} alumnos importados, ${duplicateCount} duplicados omitidos`, 'success');
+                
+                // Limpiar input de archivo
+                fileInput.value = '';
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Agregar alumno manualmente
+        function addStudent() {
+            const dni = document.getElementById('new-dni').value.trim();
+            const lastName = document.getElementById('new-lastname').value.trim();
+            const firstName = document.getElementById('new-firstname').value.trim();
+            const course = document.getElementById('new-course').value.trim();
+            
+            if (!dni || !lastName || !firstName || !course) {
+                showAlert('Por favor, complete todos los campos', 'danger');
+                return;
+            }
+            
+            // Verificar si el DNI ya existe
+            if (students.some(student => student.dni === dni)) {
+                showAlert('Ya existe un alumno con este DNI', 'danger');
+                return;
+            }
+            
+            // Agregar alumno
+            students.push({
+                id: Date.now().toString(),
+                dni: dni,
+                lastName: lastName,
+                firstName: firstName,
+                course: course
+            });
+            
+            // Guardar en localStorage
+            localStorage.setItem('students', JSON.stringify(students));
+            
+            // Actualizar interfaz
+            loadCourses();
+            loadReportCourses();
+            displayStudentsList();
+            
+            // Limpiar formulario
+            document.getElementById('new-dni').value = '';
+            document.getElementById('new-lastname').value = '';
+            document.getElementById('new-firstname').value = '';
+            document.getElementById('new-course').value = '';
+            
+            // Mostrar mensaje de éxito
+            showAlert('Alumno agregado correctamente', 'success');
+        }
+
+        // Eliminar alumno
+        function deleteStudent(studentId) {
+            // Eliminar alumno
+            students = students.filter(student => student.id !== studentId);
+            
+            // Eliminar registros de asistencia del alumno
+            attendance = attendance.filter(record => record.studentId !== studentId);
+            
+            // Guardar en localStorage
+            localStorage.setItem('students', JSON.stringify(students));
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+            
+            // Actualizar interfaz
+            loadCourses();
+            loadReportCourses();
+            displayStudentsList();
+            
+            // Si estamos en la pestaña de asistencia, actualizar la lista
+            if (currentCourse) {
+                loadAttendanceList(currentCourse);
+            }
+            
+            // Mostrar mensaje de éxito
+            showAlert('Alumno eliminado correctamente', 'success');
+        }
+
+        // Generar reporte
+        function generateReport() {
+            const courseFilter = document.getElementById('report-course').value;
+            const dateFilter = document.getElementById('report-date').value;
+            
+            let filteredAttendance = [...attendance];
+            
+            // Aplicar filtros
+            if (courseFilter) {
+                const courseStudents = students.filter(student => student.course === courseFilter);
+                const courseStudentIds = courseStudents.map(student => student.id);
+                filteredAttendance = filteredAttendance.filter(record => 
+                    courseStudentIds.includes(record.studentId)
+                );
+            }
+            
+            if (dateFilter) {
+                filteredAttendance = filteredAttendance.filter(record => record.date === dateFilter);
+            }
+            
+            // Agrupar por fecha y curso
+            const reportData = {};
+            
+            filteredAttendance.forEach(record => {
+                const student = students.find(s => s.id === record.studentId);
+                if (!student) return;
+                
+                const key = `${record.date}-${student.course}`;
+                
+                if (!reportData[key]) {
+                    reportData[key] = {
+                        date: record.date,
+                        course: student.course,
+                        present: 0,
+                        absent: 0,
+                        total: 0
+                    };
+                }
+                
+                if (record.status === 'present') {
+                    reportData[key].present++;
+                } else if (record.status === 'absent') {
+                    reportData[key].absent++;
+                }
+                
+                reportData[key].total = reportData[key].present + reportData[key].absent;
+            });
+            
+            // Mostrar resultados
+            const reportResults = document.getElementById('report-results');
+            
+            if (Object.keys(reportData).length === 0) {
+                reportResults.innerHTML = '<p>No hay datos que coincidan con los filtros seleccionados.</p>';
+                return;
+            }
+            
+            let html = `
+                <h3>Resultados del Reporte</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Curso</th>
+                            <th>Presentes</th>
+                            <th>Ausentes</th>
+                            <th>Total</th>
+                            <th>% Asistencia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            Object.values(reportData).forEach(data => {
+                const percentage = data.total > 0 ? ((data.present / data.total) * 100).toFixed(2) : 0;
+                
+                html += `
+                    <tr>
+                        <td>${formatDate(data.date)}</td>
+                        <td>${data.course}</td>
+                        <td class="status-present">${data.present}</td>
+                        <td class="status-absent">${data.absent}</td>
+                        <td>${data.total}</td>
+                        <td>${percentage}%</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            reportResults.innerHTML = html;
+        }
+
+        // Formatear fecha
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-ES');
+        }
+
+        // Mostrar alerta
+        function showAlert(message, type) {
+            // Eliminar alertas existentes
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => alert.remove());
+            
+            // Crear nueva alerta
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            // Insertar al principio del contenedor
+            const container = document.querySelector('.container');
+            container.insertBefore(alert, container.firstChild);
+            
+            // Eliminar después de 5 segundos
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
